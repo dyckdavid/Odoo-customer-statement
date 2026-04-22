@@ -1,0 +1,156 @@
+<t t-name="studio_report_document">
+  <t t-call="web.external_layout">
+    <div class="page">
+
+      <div class="mb-2">
+        <div><strong>Customer:</strong> <span t-esc="doc.display_name"/></div>
+      </div>
+
+      <!-- Posted customer invoices/credit notes that are not fully paid -->
+      <t t-set="moves" t-value="doc.invoice_ids.filtered_domain([            ('move_type','in',('out_invoice','out_refund')),            ('state','=','posted'),            ('payment_state','!=','paid')          ])"/>
+
+      <!-- ========================= -->
+      <!-- USD SECTION -->
+      <!-- ========================= -->
+      <t t-set="usd_invoices" t-value="moves.filtered_domain([('currency_id.name','=','USD')])"/>
+
+      <t t-if="usd_invoices">
+        <h3 style="margin-top:16px;">Currency: USD</h3>
+
+        <!-- running totals -->
+        <t t-set="usd_untaxed" t-value="0.0"/>
+        <t t-set="usd_tax" t-value="0.0"/>
+        <t t-set="usd_total" t-value="0.0"/>
+
+        <table class="table table-sm mt-2">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Date</th>
+              <th>Due</th>
+              <th class="text-end">Untaxed</th>
+              <th class="text-end">Tax</th>
+              <th class="text-end">Total</th>
+              <th>Payment Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <t t-foreach="usd_invoices" t-as="inv">
+
+              <!-- accumulate -->
+              <t t-set="usd_untaxed" t-value="usd_untaxed + inv.amount_untaxed"/>
+              <t t-set="usd_tax" t-value="usd_tax + inv.amount_tax"/>
+              <t t-set="usd_total" t-value="usd_total + inv.amount_total"/>
+
+              <tr>
+                <td><span t-esc="inv.name"/></td>
+                <td><span t-esc="inv.invoice_date"/></td>
+                <td><span t-esc="inv.invoice_date_due"/></td>
+
+                <!-- monetary widget, shows in invoice currency -->
+                <td class="text-end">
+                  <span t-field="inv.amount_untaxed" t-options="{'widget':'monetary','display_currency': inv.currency_id}"/>
+                </td>
+                <td class="text-end">
+                  <span t-field="inv.amount_tax" t-options="{'widget':'monetary','display_currency': inv.currency_id}"/>
+                </td>
+                <td class="text-end">
+                  <span t-field="inv.amount_total" t-options="{'widget':'monetary','display_currency': inv.currency_id}"/>
+                </td>
+
+                <td><span t-esc="inv.payment_state"/></td>
+              </tr>
+            </t>
+
+            <!-- subtotal row -->
+            <tr>
+              <td colspan="3"/>
+              <td class="text-end">
+                <span t-esc="usd_untaxed" t-options="{'widget':'monetary','display_currency': usd_invoices[0].currency_id}"/>
+              </td>
+              <td class="text-end">
+                <span t-esc="usd_tax" t-options="{'widget':'monetary','display_currency': usd_invoices[0].currency_id}"/>
+              </td>
+              <td class="text-end">
+                <strong>
+                  <span t-esc="usd_total" t-options="{'widget':'monetary','display_currency': usd_invoices[0].currency_id}"/>
+                </strong>
+              </td>
+              <td/>
+            </tr>
+          </tbody>
+        </table>
+      </t>
+
+      <!-- ========================= -->
+      <!-- MXN SECTION -->
+      <!-- ========================= -->
+      <t t-set="mxn_invoices" t-value="moves.filtered_domain([('currency_id.name','=','MXN')])"/>
+
+      <t t-if="mxn_invoices">
+        <h3 style="margin-top:16px;">Currency: MXN</h3>
+
+        <t t-set="mxn_untaxed" t-value="0.0"/>
+        <t t-set="mxn_tax" t-value="0.0"/>
+        <t t-set="mxn_total" t-value="0.0"/>
+
+        <table class="table table-sm mt-2">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Date</th>
+              <th>Due</th>
+              <th class="text-end">Untaxed</th>
+              <th class="text-end">Tax</th>
+              <th class="text-end">Total</th>
+              <th>Payment Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <t t-foreach="mxn_invoices" t-as="inv">
+
+              <t t-set="mxn_untaxed" t-value="mxn_untaxed + inv.amount_untaxed"/>
+              <t t-set="mxn_tax" t-value="mxn_tax + inv.amount_tax"/>
+              <t t-set="mxn_total" t-value="mxn_total + inv.amount_total"/>
+
+              <tr>
+                <td><span t-esc="inv.name"/></td>
+                <td><span t-esc="inv.invoice_date"/></td>
+                <td><span t-esc="inv.invoice_date_due"/></td>
+
+                <td class="text-end">
+                  <span t-field="inv.amount_untaxed" t-options="{'widget':'monetary','display_currency': inv.currency_id}"/>
+                </td>
+                <td class="text-end">
+                  <span t-field="inv.amount_tax" t-options="{'widget':'monetary','display_currency': inv.currency_id}"/>
+                </td>
+                <td class="text-end">
+                  <span t-field="inv.amount_total" t-options="{'widget':'monetary','display_currency': inv.currency_id}"/>
+                </td>
+
+                <td><span t-esc="inv.payment_state"/></td>
+              </tr>
+            </t>
+
+            <tr>
+              <td colspan="3"/>
+              <td class="text-end">
+                <span t-esc="mxn_untaxed" t-options="{'widget':'monetary','display_currency': mxn_invoices[0].currency_id}"/>
+              </td>
+              <td class="text-end">
+                <span t-esc="mxn_tax" t-options="{'widget':'monetary','display_currency': mxn_invoices[0].currency_id}"/>
+              </td>
+              <td class="text-end">
+                <strong>
+                  <span t-esc="mxn_total" t-options="{'widget':'monetary','display_currency': mxn_invoices[0].currency_id}"/>
+                </strong>
+              </td>
+              <td/>
+            </tr>
+          </tbody>
+        </table>
+      </t>
+
+      <t t-if="not usd_invoices and not mxn_invoices">
+        <p style="margin-top:16px;"><em>No unpaid posted invoices found for this customer.</em></p>
+      </t>
